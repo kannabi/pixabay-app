@@ -1,5 +1,6 @@
 package com.revolut.prepare.main.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -144,23 +148,63 @@ fun ImageSearchScreen(
 private fun ImageResultItem(
     item: PixabayResponseItemEntity
 ) {
+    val pages = listOf(item.original, item.graffiti).filter { it !is PixabayItemEntity.Empty }
+    val pagerState = rememberPagerState(pageCount = { pages.size })
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        when (val original = item.original) {
-            is PixabayItemEntity.Image -> {
-                ImageSection(
-                    title = "Original",
-                    image = original,
-                    modifier = Modifier.padding(16.dp)
-                )
+        Column(modifier = Modifier.padding(16.dp)) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth()
+            ) { page ->
+                when (val imageItem = pages[page]) {
+                    is PixabayItemEntity.Image -> {
+                        val title = if (imageItem == item.original) "Original" else "Graffiti"
+                        ImageSection(
+                            title = title,
+                            image = imageItem,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    is PixabayItemEntity.Empty -> {
+                        Text(
+                            text = "No image",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                        )
+                    }
+                }
             }
-            is PixabayItemEntity.Empty -> {
-                EmptyImageSection(
-                    title = "Original",
-                    modifier = Modifier.padding(16.dp)
-                )
+
+            if (pages.size > 1) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    repeat(pages.size) { index ->
+                        val isSelected = pagerState.currentPage == index
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(
+                                    color = if (isSelected)
+                                        MaterialTheme.colorScheme.primary
+                                    else
+                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                                    shape = CircleShape
+                                )
+                        )
+                        if (index < pages.size - 1) {
+                            Spacer(modifier = Modifier.size(8.dp))
+                        }
+                    }
+                }
             }
         }
     }
@@ -203,20 +247,6 @@ private fun ImageSection(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-
-        Text(
-            text = "Views: ${image.views}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Text(
-            text = "URL: ${image.previewURL}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
@@ -225,27 +255,5 @@ private fun EmptyImageSection(
     title: String,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "No image",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
 }
