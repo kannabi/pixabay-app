@@ -1,17 +1,19 @@
 package com.revolut.prepare.main.domain.entity
 
-sealed class PixabayItemEntity {
+import java.util.UUID
+
+sealed class PixabayItemEntity(val id: String) {
     data class Image(
-        val id: Int,
+        val serverId: Int,
         val type: String,
         val tags: String,
         val previewURL: String,
         val views: Int,
         val user: String,
         val userImageURL: String,
-    ) : PixabayItemEntity()
+    ) : PixabayItemEntity(serverId.toString())
 
-    object Empty: PixabayItemEntity()
+    object Empty: PixabayItemEntity(UUID.randomUUID().toString())
 }
 
 data class PixabayResponseItemEntity(

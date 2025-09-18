@@ -6,7 +6,7 @@ import retrofit2.http.Query
 
 interface PixabayApiService {
 
-    @GET("forecast.json")
+    @GET("/api")
     suspend fun findImages(
         @Query("key") key: String,
         @Query("q") q: String,

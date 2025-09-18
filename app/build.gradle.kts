@@ -58,6 +58,8 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.navigation.fragment.ktx)
+    implementation(libs.navigation.ui.ktx)
     kapt(libs.hilt.compiler)
     
     // Retrofit
@@ -74,6 +76,9 @@ dependencies {
     
     // Google Play Services
     implementation(libs.play.services.location)
+
+    // Coil
+    implementation(libs.coil.compose)
     
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.coroutine.test)

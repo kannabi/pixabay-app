@@ -39,7 +39,8 @@ class PixabayImageInteractor @Inject constructor(
         }
     }
 
-    private fun PixabayResponse.getEntityOrEmpty(i: Int) = hits.getOrNull(i)?.toEntity() ?: PixabayItemEntity.Empty
+    private fun PixabayResponse.getEntityOrEmpty(i: Int) =
+        hits.getOrNull(i)?.toEntity() ?: PixabayItemEntity.Empty
 
     companion object {
         private const val GRAFFITI_TAG = "graffiti"
