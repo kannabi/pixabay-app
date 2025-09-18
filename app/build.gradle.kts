@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.revolut.prepare"
+    namespace = "com.pixabay.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.revolut.prepare"
+        applicationId = "com.pixabay.app"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
