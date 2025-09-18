@@ -147,40 +147,19 @@ private fun ImageResultItem(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            when (val original = item.original) {
-                is PixabayItemEntity.Image -> {
-                    ImageSection(
-                        title = "Original",
-                        image = original,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                is PixabayItemEntity.Empty -> {
-                    EmptyImageSection(
-                        title = "Original",
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+        when (val original = item.original) {
+            is PixabayItemEntity.Image -> {
+                ImageSection(
+                    title = "Original",
+                    image = original,
+                    modifier = Modifier.padding(16.dp)
+                )
             }
-
-            when (val graffiti = item.graffiti) {
-                is PixabayItemEntity.Image -> {
-                    ImageSection(
-                        title = "Graffiti",
-                        image = graffiti,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                is PixabayItemEntity.Empty -> {
-                    EmptyImageSection(
-                        title = "Graffiti",
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+            is PixabayItemEntity.Empty -> {
+                EmptyImageSection(
+                    title = "Original",
+                    modifier = Modifier.padding(16.dp)
+                )
             }
         }
     }
@@ -208,7 +187,10 @@ private fun ImageSection(
             modifier = Modifier
                 .size(120.dp)
                 .clip(RoundedCornerShape(8.dp)),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
+            onError = { error ->
+                println("Failed to load image: ${image.previewURL} - ${error.result.throwable}")
+            }
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -224,6 +206,14 @@ private fun ImageSection(
             text = "Views: ${image.views}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Text(
+            text = "URL: ${image.previewURL}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
