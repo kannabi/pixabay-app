@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.pixabay.app.main.domain.entity.PixabayResponseEntity
 import com.pixabay.app.main.domain.usecase.PixabayUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,25 +17,27 @@ class ImageSearchViewModel @Inject constructor(
     private val pixabayUseCase: PixabayUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ImageSearchUiState())
-    val uiState: StateFlow<ImageSearchUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow<ImageSearchState>(ImageSearchState.Empty)
+    val uiState: StateFlow<ImageSearchState> = _uiState.asStateFlow()
+
+    private var loadingJob: Job? = null
 
     fun searchImages(query: String) {
         if (query.isBlank()) return
 
-        _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+        _uiState.value = ImageSearchState.Loading(query)
 
-        viewModelScope.launch {
+        loadingJob?.cancel()
+        loadingJob = viewModelScope.launch {
             try {
                 val response = pixabayUseCase.loadImages(refresh = true, request = query)
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    images = response,
-                    searchQuery = query
+                _uiState.value = ImageSearchState.Data(
+                    request = query,
+                    data = response,
                 )
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
+                _uiState.value = ImageSearchState.Error(
+                    request = query,
                     error = e.message ?: "Unknown error occurred"
                 )
             }
@@ -42,17 +45,32 @@ class ImageSearchViewModel @Inject constructor(
     }
 
     fun updateSearchQuery(query: String) {
-        _uiState.value = _uiState.value.copy(searchQuery = query)
-    }
-
-    fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null)
+        _uiState.value = when (val state = _uiState.value) {
+            is ImageSearchState.Data -> state.copy(request = query)
+            is ImageSearchState.Input,
+            is ImageSearchState.Error,
+            ImageSearchState.Empty -> ImageSearchState.Input(query)
+            is ImageSearchState.Loading -> {
+                loadingJob?.cancel()
+                ImageSearchState.Input(query)
+            }
+        }
     }
 }
 
-data class ImageSearchUiState(
-    val isLoading: Boolean = false,
-    val images: PixabayResponseEntity? = null,
-    val searchQuery: String = "",
-    val error: String? = null
-)
+interface HasRequest {
+    val request: String
+}
+
+sealed class ImageSearchState {
+
+    object Empty : ImageSearchState()
+
+    data class Input(override val request: String) : ImageSearchState(), HasRequest
+
+    data class Loading(override val request: String) : ImageSearchState(), HasRequest
+
+    data class Data(override val request: String, val data: PixabayResponseEntity) : ImageSearchState(), HasRequest
+
+    data class Error(override val request: String, val error: String) : ImageSearchState(), HasRequest
+}

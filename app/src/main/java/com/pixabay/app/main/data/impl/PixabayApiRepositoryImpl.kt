@@ -34,7 +34,12 @@ class PixabayApiRepositoryImpl @Inject constructor(
     }
 
     private suspend fun loadImagesAndCache(request: String): PixabayResponse {
-        return weatherApiService.findImages(keyStoreRepository.key, request)
-            .also { response -> responseCache[request] = SoftReference(response) }
+        return weatherApiService.findImages(
+            key = keyStoreRepository.key,
+            q = request,
+            page = 1,
+            perPage = 10
+        )
+        .also { response -> responseCache[request] = SoftReference(response) }
     }
 }

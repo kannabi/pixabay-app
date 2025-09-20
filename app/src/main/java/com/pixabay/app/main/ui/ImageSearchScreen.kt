@@ -57,21 +57,11 @@ import com.pixabay.app.main.domain.entity.PixabayResponseItemEntity
 @Composable
 fun ImageSearchScreen(
     viewModel: ImageSearchViewModel = hiltViewModel(),
-    onImageClick: (PixabayResponseItemEntity) -> Unit = {}
+    onImageClick: (PixabayResponseItemEntity) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val keyboardController = LocalSoftwareKeyboardController.current
-
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { error ->
-            snackbarHostState.showSnackbar(
-                message = error,
-                duration = SnackbarDuration.Short
-            )
-            viewModel.clearError()
-        }
-    }
 
     Scaffold(
         topBar = {
@@ -82,14 +72,14 @@ fun ImageSearchScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             OutlinedTextField(
-                value = uiState.searchQuery,
+                value = uiState.requestOrNull.orEmpty(),
                 onValueChange = viewModel::updateSearchQuery,
                 label = { Text("Search images") },
                 trailingIcon = {
                     IconButton(
                         onClick = {
                             keyboardController?.hide()
-                            viewModel.searchImages(uiState.searchQuery)
+                            uiState.requestOrNull?.let(viewModel::searchImages)
                         }
                     ) {
                         Icon(Icons.Default.Search, contentDescription = "Search")
@@ -102,8 +92,8 @@ fun ImageSearchScreen(
             )
         }
     ) { paddingValues ->
-        when {
-            uiState.isLoading -> {
+        when (uiState) {
+            is ImageSearchState.Loading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -113,8 +103,9 @@ fun ImageSearchScreen(
                     CircularProgressIndicator()
                 }
             }
-            uiState.images != null -> {
-                val images = uiState.images!!
+
+            is ImageSearchState.Data -> {
+                val images = (uiState as ImageSearchState.Data).data
                 LazyColumn(
                     modifier = Modifier.padding(paddingValues),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -122,7 +113,7 @@ fun ImageSearchScreen(
                 ) {
                     items(
                         items = images.hits,
-                        key = { item -> item.run { "${original.id}_${graffiti.id}" }}
+                        key = { item -> item.run { "${original.id}_${graffiti.id}" } }
                     ) { item ->
                         ImageResultItem(
                             item = item,
@@ -131,7 +122,9 @@ fun ImageSearchScreen(
                     }
                 }
             }
-            else -> {
+
+            is ImageSearchState.Empty,
+            is ImageSearchState.Input -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -145,14 +138,36 @@ fun ImageSearchScreen(
                     )
                 }
             }
+
+            is ImageSearchState.Error -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Oops, something went wrong: ${(uiState as ImageSearchState.Error).error}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }
 
+private val ImageSearchState.requestOrNull: String?
+    get() = if (this is HasRequest) {
+        request
+    } else {
+        null
+    }
+
 @Composable
 private fun ImageResultItem(
     item: PixabayResponseItemEntity,
-    onImageClick: (PixabayResponseItemEntity) -> Unit
+    onImageClick: (PixabayResponseItemEntity) -> Unit,
 ) {
     val pages = listOf(item.original, item.graffiti).filter { it !is PixabayItemEntity.Empty }
     val pagerState = rememberPagerState(pageCount = { pages.size })
@@ -176,6 +191,7 @@ private fun ImageResultItem(
                             onImageClick = { onImageClick(item) }
                         )
                     }
+
                     is PixabayItemEntity.Empty -> {
                         Text(
                             text = "No image",
@@ -222,7 +238,7 @@ private fun ImageSection(
     title: String,
     image: PixabayItemEntity.Image,
     modifier: Modifier = Modifier,
-    onImageClick: () -> Unit = {}
+    onImageClick: () -> Unit = {},
 ) {
     Column(
         modifier = modifier,

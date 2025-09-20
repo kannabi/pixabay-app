@@ -10,5 +10,7 @@ interface PixabayApiService {
     suspend fun findImages(
         @Query("key") key: String,
         @Query("q") q: String,
+        @Query("page") page: Int,
+        @Query("per_page") perPage: Int,
     ): PixabayResponse
 }
