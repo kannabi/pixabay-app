@@ -1,5 +1,6 @@
 package com.pixabay.app.main.domain.interactor
 
+import com.pixabay.app.common.DispatchersProvider
 import com.pixabay.app.main.data.PixabayApiRepository
 import com.pixabay.app.main.data.model.PixabayResponse
 import com.pixabay.app.main.domain.entity.PixabayResponseEntity
@@ -8,20 +9,20 @@ import com.pixabay.app.main.domain.entity.PixabayResponseItemEntity
 import com.pixabay.app.main.domain.mapper.toEntity
 import com.pixabay.app.main.domain.usecase.PixabayUseCase
 import jakarta.inject.Inject
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.supervisorScope
 import kotlin.math.max
 
 class PixabayImageInteractor @Inject constructor(
-    private val pixabayApiRepository: PixabayApiRepository
+    private val pixabayApiRepository: PixabayApiRepository,
+    private val dispatchers: DispatchersProvider
 ): PixabayUseCase {
     override suspend fun loadImages(request: String): PixabayResponseEntity {
         return supervisorScope {
-            val originalDeferred = async(Dispatchers.IO) {
+            val originalDeferred = async(dispatchers.io) {
                 getPixabayResult(request)
             }
-            val graffitiDeferred = async(Dispatchers.IO) {
+            val graffitiDeferred = async(dispatchers.io) {
                 getPixabayResult("$request $GRAFFITI_TAG")
             }
             val original = originalDeferred.await()

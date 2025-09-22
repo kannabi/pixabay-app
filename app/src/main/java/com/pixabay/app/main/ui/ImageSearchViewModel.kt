@@ -2,6 +2,7 @@ package com.pixabay.app.main.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pixabay.app.common.DispatchersProvider
 import com.pixabay.app.main.domain.entity.PixabayResponseEntity
 import com.pixabay.app.main.domain.usecase.PixabayUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,7 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ImageSearchViewModel @Inject constructor(
-    private val pixabayUseCase: PixabayUseCase
+    private val pixabayUseCase: PixabayUseCase,
+    private val dispatchersProvider: DispatchersProvider
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ImageSearchState>(ImageSearchState.Empty)
@@ -30,7 +32,7 @@ class ImageSearchViewModel @Inject constructor(
         loadingJob?.cancel()
         loadingJob = viewModelScope.launch {
             try {
-                val response = pixabayUseCase.loadImages(refresh = true, request = query)
+                val response = pixabayUseCase.loadImages(request = query)
                 _uiState.value = ImageSearchState.Data(
                     request = query,
                     data = response,
