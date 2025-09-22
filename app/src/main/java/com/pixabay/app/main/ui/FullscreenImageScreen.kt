@@ -93,6 +93,19 @@ fun FullscreenImageScreen(
                         )
                     }
                 }
+
+                is PixabayItemEntity.Error -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Can't load image: ${imageItem.error.message}",
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
             }
         }
 
@@ -164,6 +177,7 @@ private fun ZoomableImage(
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     var isLoading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<Throwable>(EmptyException()) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
 
     fun clampOffset(scale: Float, raw: Offset, size: IntSize): Offset {
@@ -292,10 +306,28 @@ private fun ZoomableImage(
                     translationY = offset.y
                 ),
             contentScale = ContentScale.Fit,
-            onState = { state -> isLoading = state is AsyncImagePainter.State.Loading }
+            onState = { state ->
+                isLoading = state is AsyncImagePainter.State.Loading
+                if (state is AsyncImagePainter.State.Error) {
+                    error = state.result.throwable ?: EmptyException()
+                }
+            }
         )
 
         if (isLoading) CircularProgressIndicator(color = Color.White)
+        if (error !is EmptyException) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Can't load image: ${error.message}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
     }
 }
 
+private class EmptyException: Exception()

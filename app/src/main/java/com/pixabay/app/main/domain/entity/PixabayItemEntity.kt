@@ -14,6 +14,8 @@ sealed class PixabayItemEntity(val id: String) {
     ) : PixabayItemEntity(serverId.toString())
 
     object Empty: PixabayItemEntity(UUID.randomUUID().toString())
+
+    data class Error(val error: Throwable): PixabayItemEntity(UUID.randomUUID().toString())
 }
 
 data class PixabayResponseItemEntity(

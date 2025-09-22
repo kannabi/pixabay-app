@@ -201,6 +201,16 @@ private fun ImageResultItem(
                                 .padding(bottom = 8.dp)
                         )
                     }
+
+                    is PixabayItemEntity.Error -> {
+                        Text(
+                            text = "There was an error loading the image: ${imageItem.error}",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                        )
+                    }
                 }
             }
 
