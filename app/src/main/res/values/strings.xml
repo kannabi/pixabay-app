@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Revolut prepare</string>
+    <string name="day_forecast_section_header">Forecast</string>
 </resources>

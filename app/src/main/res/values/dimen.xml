@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="day_item_decoration_header_vertical_margin">8dp</dimen>
+    <dimen name="day_item_decoration_header_horizontal_margin">8dp</dimen>
+    <dimen name="day_item_decoration_header_text_size">16sp</dimen>
+    <dimen name="day_item_decoration_height">2dp</dimen>
+    <dimen name="day_item_decoration_margin">4dp</dimen>
+    <dimen name="day_item_decoration_radius">4dp</dimen>
+    <dimen name="current_weather_item_decoration_height">16dp</dimen>
+</resources>

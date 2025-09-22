@@ -36,6 +36,7 @@ android {
     }
     buildFeatures {
         compose = true
+        viewBinding = true
     }
 }
 
@@ -71,7 +72,18 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.fragment.ktx)
     
+    // Google Play Services
+    implementation(libs.play.services.location)
+    
     testImplementation(libs.junit)
+    testImplementation(libs.kotlin.coroutine.test)
+
+    testImplementation(libs.mockito.core)
+// Optional -- mockito-kotlin
+    testImplementation(libs.mockito.kotlin)
+// Optional -- Mockk framework
+    testImplementation(libs.mockk)
+
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
