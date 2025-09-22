@@ -3,9 +3,9 @@ package com.pixabay.app.main.domain.mapper
 import com.pixabay.app.main.data.model.PixabayImage
 import com.pixabay.app.main.domain.entity.PixabayItemEntity
 
-fun PixabayImage.toEntity(): PixabayItemEntity.Image {
+fun PixabayImage.toEntity(idSalt: String): PixabayItemEntity.Image {
     return PixabayItemEntity.Image(
-        serverId = id,
+        id = "${id}_$idSalt",
         type = type,
         tags = tags,
         previewURL = webformatURL,

@@ -105,20 +105,39 @@ fun ImageSearchScreen(
             }
 
             is ImageSearchState.Data -> {
-                val images = (uiState as ImageSearchState.Data).data
+                val dataState = uiState as ImageSearchState.Data
                 LazyColumn(
                     modifier = Modifier.padding(paddingValues),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(16.dp)
                 ) {
                     items(
-                        items = images.hits,
+                        items = dataState.allHits,
                         key = { item -> item.run { "${original.id}_${graffiti.id}" } }
                     ) { item ->
                         ImageResultItem(
                             item = item,
                             onImageClick = onImageClick
                         )
+                    }
+
+                    if (dataState.data.hasMorePages) {
+                        item {
+                            if (dataState.isLoadingMore) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator()
+                                }
+                            } else {
+                                LaunchedEffect(Unit) {
+                                    viewModel.loadMoreImages()
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -3,15 +3,15 @@ package com.pixabay.app.main.domain.entity
 import java.util.UUID
 
 sealed class PixabayItemEntity(val id: String) {
-    data class Image(
-        val serverId: Int,
+    class Image(
+        id: String,
         val type: String,
         val tags: String,
         val previewURL: String,
         val views: Int,
         val user: String,
         val userImageURL: String,
-    ) : PixabayItemEntity(serverId.toString())
+    ) : PixabayItemEntity(id)
 
     object Empty: PixabayItemEntity(UUID.randomUUID().toString())
 
