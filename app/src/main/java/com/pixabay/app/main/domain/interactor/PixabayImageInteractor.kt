@@ -28,6 +28,10 @@ class PixabayImageInteractor @Inject constructor(
             val original = originalDeferred.await()
             val graffiti = graffitiDeferred.await()
 
+            if (original is PixabayResult.Error && graffiti is PixabayResult.Error) {
+                throw original.error
+            }
+
             val resultItemsSize = max(original.size, graffiti.size)
             return@supervisorScope PixabayResponseEntity(
                 hits = (0 until resultItemsSize).map { i ->
