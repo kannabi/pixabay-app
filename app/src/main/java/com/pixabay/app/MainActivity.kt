@@ -10,7 +10,7 @@ import androidx.navigation.compose.rememberNavController
 import com.pixabay.app.main.domain.entity.PixabayResponseItemEntity
 import com.pixabay.app.main.ui.FullscreenImageScreen
 import com.pixabay.app.main.ui.ImageSearchScreen
-import com.pixabay.app.ui.theme.RevolutPrepareTheme
+import com.pixabay.app.ui.theme.PixabayAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            RevolutPrepareTheme {
+            PixabayAppTheme {
                 val navController = rememberNavController()
                 var selectedItem: PixabayResponseItemEntity? = null
 

@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Revolut prepare"
+rootProject.name = "Pixabay app"
 include(":app")
  

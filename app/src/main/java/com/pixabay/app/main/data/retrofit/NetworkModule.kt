@@ -30,7 +30,7 @@ object NetworkModule {
         return OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val request = chain.request().newBuilder()
-                    .addHeader("User-Agent", "RevolutPrepareApp/1.0")
+                    .addHeader("User-Agent", "PixabayApp/1.0")
                     .build()
                 chain.proceed(request)
             }
